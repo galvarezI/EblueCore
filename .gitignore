@@ -1,0 +1,90 @@
+# Copias hist?ricas y proyecto excluido
+/v1/
+/vOld/
+/WorkPlanTest/
+
+# Compilaci?n y publicaci?n
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ublish/
+PubTmp/
+*.pubxml
+*.pubxml.user
+*.publishproj
+*.publish.xml
+*.PublishSettings
+Properties/ServiceDependencies/
+*.zip.deploy
+
+# Visual Studio e IDE
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.DotSettings.user
+*.sln.ide
+*.VC.db
+*.VC.opendb
+*.sln.cache
+.vscode/settings.json
+.vscode/launch.json
+TestResults/
+
+# Logs y dependencias generadas
+[Ll]ogs/
+*.log
+node_modules/
+
+# Secretos, claves y configuraci?n local
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.crt
+*.cer
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+secrets.json
+credentials.json
+local.settings.json
+appsettings.Local.json
+appsettings.*.Local.json
+NuGet.Config.user
+.npmrc
+.aws/
+
+# Configuraciones con secretos detectados
+/EblueWorkPlan/appsettings.json
+/EblueWorkPlan/appsettings.Development.json
+/Scripts/appsettings.json
+/Scripts/appsettings.Development.json
+
+# Respaldos de base de datos
+*.bak
+*.bacpac
+*.bkp
+*.dump
+*.mdf
+*.ndf
+*.ldf
+*.sqlite
+*.sqlite3
+*.db
+
+# Archivos privados mantenidos localmente
+/EblueWorkPlan/Models/WorkplandbContext.cs
+/EblueWorkPlan/RDL/Prueba.rdl
+/Scripts/WorkplanScript.sql

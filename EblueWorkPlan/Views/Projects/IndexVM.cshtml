@@ -1,0 +1,183 @@
+﻿@model IEnumerable<EblueWorkPlan.Models.Project>
+
+@{
+    ViewData["Title"] = "All Projects(For Approve)";
+}
+<partial name="_Sidebar2" />
+
+<h1> All Projects(For Approve)  </h1>
+
+@if (TempData["AlertCreate"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["AlertCreate"]
+
+    </div>
+
+}
+
+@* <p>
+    <a class="btn btn-success" asp-action="Create" style="text-decoration:none;">Create New</a>
+</p> *@
+@* 
+@if(){
+   
+    
+
+} *@
+
+@if (ViewBag.Permissions.PuedeEditar)
+{
+    <a class="btn btn-success" asp-action="Create" style="text-decoration:none;">Create New</a>
+}
+
+
+<form asp-action="IndexVM" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               name="searchTerm"
+               value="@ViewBag.CurrentSearch"
+               class="form-control"
+               placeholder="Search by title or number..." />
+    </div>
+    <div class="col-md-3">
+        <select name="statusId" class="form-select" asp-items="ViewBag.StatusList">
+            <option value="">-- All Statuses --</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+    @if (ViewBag.CurrentStatusId != null || !string.IsNullOrEmpty(ViewBag.CurrentSearch?.ToString()))
+    {
+        <div class="col-md-2">
+            <a asp-action="IndexVM" class="btn btn-outline-secondary w-100">Clear</a>
+        </div>
+    }
+</form>
+
+
+
+<table id="projectTable" class="table table-bordered">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ProjectNumber)
+            </th>
+
+
+            <th>
+                @Html.DisplayNameFor(model => model.ProjectTitle)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.ContractNumber)
+            </th>
+
+            <th>
+                Account Number
+            </th>
+
+            <th>
+                Principal Investigator
+            </th>
+
+            <th>
+                Status
+            </th>
+
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+
+
+        @foreach (var item in Model)
+        {
+
+
+            <tr>
+                <td>
+                    <a asp-action="ProjectList" asp-route-id="@item.ProjectId">
+                        @Html.DisplayFor(modelItem => item.ProjectNumber)
+                    </a>
+
+                </td>
+
+
+                <td>
+                    @item.ProjectTitle
+                </td>
+
+                <td>
+                    @item.ContractNumber
+                </td>
+
+                <td>
+                    @item.Orcid
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.Roster.RosterName)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProjectStatus.StatusName)
+                </td>
+                <td>
+                   @*  <a class="btn btn-primary" asp-action="ProjectList" asp-route-id="@item.ProjectId">Review</a> 
+
+
+                    
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.ProjectId"
+                       class="btn btn-sm btn-danger">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </a> *@
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-action="ProjectList" 
+                           asp-route-id="@item.ProjectId" 
+                           class="btn btn-primary">
+                            Review
+                        </a>
+    
+                        <a asp-action="Delete"
+                           asp-route-id="@item.ProjectId"
+                           class="btn btn-danger">
+                            @* <i class="fa-solid fa-trash"></i> *@ Delete
+                        </a>
+                    </div>
+
+                </td>
+            </tr>
+
+        }
+    </tbody>
+</table>
+
+
+@section scripts{
+
+    <script>
+        window.setTimeout(function(){
+            $(".alert").fadeTo(500,0).slideUp(500,function(){
+                $(this).remove();
+            });
+
+
+        },3000);
+
+        $(document).ready(function (){
+            $('#projectTable').DataTable();
+
+
+        })
+    </script>
+
+
+
+
+
+}

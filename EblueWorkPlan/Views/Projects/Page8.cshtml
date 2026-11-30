@@ -1,0 +1,1074 @@
+﻿@model EblueWorkPlan.Models.ViewModels.ProjectFormView
+
+@{
+    ViewData["Title"] = "Page8";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<partial name="_Sidebar2" />
+
+
+@{
+    // Año fiscal: reemplaza por Model.FiscalYear (o la propiedad que corresponda) si existe
+    var fiscalYear = "2025-2026";
+
+    var funds = Model.Fundss.ToList();
+
+    // Cada fila = un concepto; los valores van en el mismo orden que las columnas (locations)
+    var fundRows = new List<(string Label, List<decimal?> Values)>
+            {
+                ("Salaries",       funds.Select(f => (decimal?)f.Salaries).ToList()),
+                ("Wages",          funds.Select(f => (decimal?)f.Wages).ToList()),
+                ("Benefits",       funds.Select(f => (decimal?)f.Benefits).ToList()),
+                ("Assistantship",  funds.Select(f => (decimal?)f.Assistant).ToList()),
+                ("Materials",      funds.Select(f => (decimal?)f.Materials).ToList()),
+                ("Equipment",      funds.Select(f => (decimal?)f.Equipment).ToList()),
+                ("Travel",         funds.Select(f => (decimal?)f.Travel).ToList()),
+                ("Abroad",         funds.Select(f => (decimal?)f.Abroad).ToList()),
+                ("Subcontracts",   funds.Select(f => (decimal?)f.Subcontracts).ToList()),
+                ("Other",          funds.Select(f => (decimal?)f.Others).ToList()),
+                ("Indirect Costs", funds.Select(f => (decimal?)f.IndirectCosts).ToList())
+            };
+
+    var totalAmounts = funds.Select(f => (decimal?)f.TotalAmount).ToList();
+
+    // IMPORTANTE: aquí SÍ se muestran los 0 (solo queda vacío si el valor es null)
+    Func<decimal?, string> fmt = v => v.HasValue ? v.Value.ToString("#,##0.##") : "";
+}
+
+<style>
+    .funds-table {
+        border: 1px solid #000;
+        border-collapse: collapse;
+        width: 100%;
+        font-family: "Times New Roman", serif;
+    }
+
+        .funds-table th, .funds-table td {
+            border: 1px solid #000 !important;
+            padding: 4px 8px;
+            vertical-align: bottom;
+        }
+
+    .funds-title {
+        background-color: #cfddba;
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-align: left;
+    }
+
+    .funds-label {
+        background-color: #cfddba;
+        font-weight: bold;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .funds-head {
+        background-color: #cfddba;
+        font-weight: bold;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .funds-total-h {
+        background-color: #e6ecd8;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .funds-total-l {
+        background-color: #e6ecd8;
+        font-weight: bold;
+        text-align: left;
+    }
+
+    .funds-cell {
+        background-color: #fff;
+        text-align: left;
+        min-width: 90px;
+    }
+
+    .funds-bold {
+        font-weight: bold;
+    }
+
+    .funds-actions {
+        background-color: #fff;
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+
+
+
+@{
+    bool puedeEditarPagina = ViewBag.Permissions.PuedeEditar == true
+                             && (Model.ProjectstatusId == 1
+                                 || Model.ProjectstatusId == 2
+                                 || Model.ProjectstatusId == 6
+                                 || Model.ProjectstatusId == 10);
+}
+
+<h1>Research Project for: @Model.ProjectNumber</h1>
+<h3>Funds Page</h3>
+<br />
+
+<nav>
+    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+        <button class="nav-link" id="nav-home-tab" type="button" role="tab"><i class="fa-solid fa-1" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-profile-tab" type="button" role="tab"><i class="fa-solid fa-2" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-laboratory-tab" type="button" role="tab"><i class="fa-solid fa-3" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-analytical-tab" type="button" role="tab"><i class="fa-solid fa-4" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-sciproject-tab" type="button" role="tab"><i class="fa-solid fa-5" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-otherpersonel-tab" type="button" role="tab"><i class="fa-solid fa-6" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-gradass-tab" type="button" role="tab"><i class="fa-solid fa-7" style="color: #2267dd;"></i></button>
+        <button class="nav-link active" id="nav-fund-tab" type="button" role="tab"><i class="fa-solid fa-8" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-budget-tab" type="button" role="tab"><i class="fa-solid fa-9" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-notes-tab" type="button" role="tab">
+            <i class="fa-solid fa-1" style="color: #2267dd;"></i><i class="fa-solid fa-0" style="color: #2267dd;"></i>
+        </button>
+        @if (User.IsInRole("Research Program Officer") || User.IsInRole("Department Director"))
+        {
+            <button class="nav-link" id="nav-adminnotes-tab" type="button" role="tab">
+                <i class="fa-solid fa-1" style="color: #2267dd;"></i><i class="fa-solid fa-1" style="color: #2267dd;"></i>
+            </button>
+        }
+        <button class="nav-link " id="nav-projectreview-tab" data-bs-toggle="tab" data-bs-target="#nav-projectreview" type="button" role="tab" aria-controls="nav-projectreview" aria-selected="false"><i class="fa fa-file-pdf-o" style="color: #2267dd;"></i> <a asp-action="ProjectReview" asp-controller="Projects"></a> </button>
+    </div>
+</nav>
+
+<div class="tab-content" id="nav-tabContent">
+    <div class="tab-pane fade show active" id="nav-fund" role="tabpanel"
+         aria-labelledby="nav-fund-tab" tabindex="0">
+
+        <div class="row g-3">
+            <form id="formClr" asp-action="Page8">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input id="projectId" type="hidden" asp-for="ProjectId" />
+                <input id="fundId" type="hidden" />
+
+                <div class="card">
+                    <div class="card-header">Funds</div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label asp-for="SubStationId" class="control-label"></label>
+                                <select id="substationId" asp-for="SubStationId" class="form-control"
+                                        asp-items="ViewBag.substationsItems"
+                                        disabled="@(puedeEditarPagina ? null : "disabled")">
+                                    <option selected>Select a substation here...</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Salaries" class="control-label"></label>
+                                <input id="salaries" asp-for="Salaries" class="form-control"
+                                      type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Salaries" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Wages" class="control-label"></label>
+                                <input id="wages" asp-for="Wages" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Wages" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Benefits" class="control-label"></label>
+                                <input id="benefit" asp-for="Benefits" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Benefits" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Assistant" class="control-label"></label>
+                                <input id="assistant" asp-for="Assistant" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Assistant" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Materials" class="control-label"></label>
+                                <input id="materials" asp-for="Materials" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Materials" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Equipment" class="control-label"></label>
+                                <input id="equipment" asp-for="Equipment" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Equipment" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Travel" class="control-label"></label>
+                                <input id="travel" asp-for="Travel" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Travel" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Abroad" class="control-label"></label>
+                                <input id="abroad" asp-for="Abroad" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Abroad" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Subcontracts" class="control-label"></label>
+                                <input id="subcontract" asp-for="Subcontracts" class="form-control"
+                                       type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Subcontracts" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Others" class="control-label"></label>
+                                <input id="others" asp-for="Others" class="form-control"
+                                      type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="Others" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="IndirectCosts" class="control-label"></label>
+                                <input id="indirectcosts" asp-for="IndirectCosts" class="form-control"
+                                      type="number" min="0" max="2147483647" step="1"
+                                       disabled="@(puedeEditarPagina ? null : "disabled")" />
+                                <span asp-validation-for="IndirectCosts" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12 mt-2">
+                                @if (puedeEditarPagina)
+                                {
+                                    @if (ViewBag.Permissions.PuedeCrear)
+                                    {
+                                        <input type="submit" id="btnSubmit" value="Add" class="btn btn-primary" />
+                                    }
+                                    <input id="btnSave" type="button" value="Save"
+                                           class="btn btn-success" style="display:none;" />
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning mt-2">
+                                        <i class="fa-solid fa-lock"></i>
+                                        This project is <strong>locked for editing</strong> because it has been submitted or approved.
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-footer d-flex justify-content-between">
+                        <div class="btn btn-primary">
+                            <a asp-action="Page7" asp-controller="Projects"
+                               asp-route-id="@Model.ProjectId"
+                               style="text-decoration:none; color:white;">Back</a>
+                        </div>
+                        <div class="btn btn-primary">
+                            <a asp-action="Page9" asp-controller="Projects"
+                               asp-route-id="@Model.ProjectId"
+                               style="text-decoration:none; color:white;">Next</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <br />
+        
+      @*   <table class="table table-bordered table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>@Html.DisplayNameFor(m => m.Location.LocationName)</th>
+                    <th>@Html.DisplayNameFor(m => m.Salaries)</th>
+                    <th>@Html.DisplayNameFor(m => m.Wages)</th>
+                    <th>@Html.DisplayNameFor(m => m.Benefits)</th>
+                    <th>@Html.DisplayNameFor(m => m.Assistant)</th>
+                    <th>@Html.DisplayNameFor(m => m.Materials)</th>
+                    <th>@Html.DisplayNameFor(m => m.Equipment)</th>
+                    <th>@Html.DisplayNameFor(m => m.Travel)</th>
+                    <th>@Html.DisplayNameFor(m => m.Abroad)</th>
+                    <th>@Html.DisplayNameFor(m => m.Subcontracts)</th>
+                    <th>@Html.DisplayNameFor(m => m.Others)</th>
+                    <th>@Html.DisplayNameFor(m => m.IndirectCosts)</th>
+                    <th>@Html.DisplayNameFor(m => m.TotalAmount)</th>
+                    @if (puedeEditarPagina)
+                    {
+                        <th>Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Fundss)
+                {
+                    // ✅ data-id sin espacios extra
+                    var dataId = $"{item.FundId}|{item.Salaries}|{item.Wages}|{item.Benefits}|{item.Assistant}|{item.Materials}|{item.Equipment}|{item.Travel}|{item.Abroad}|{item.Subcontracts}|{item.Others}|{item.IndirectCosts}|{item.LocationId}|{item.ProjectId}";
+                    <tr>
+                        <td>@Html.DisplayFor(_ => item.Location.LocationName)</td>
+                        <td>@Html.DisplayFor(_ => item.Salaries)</td>
+                        <td>@Html.DisplayFor(_ => item.Wages)</td>
+                        <td>@Html.DisplayFor(_ => item.Benefits)</td>
+                        <td>@Html.DisplayFor(_ => item.Assistant)</td>
+                        <td>@Html.DisplayFor(_ => item.Materials)</td>
+                        <td>@Html.DisplayFor(_ => item.Equipment)</td>
+                        <td>@Html.DisplayFor(_ => item.Travel)</td>
+                        <td>@Html.DisplayFor(_ => item.Abroad)</td>
+                        <td>@Html.DisplayFor(_ => item.Subcontracts)</td>
+                        <td>@Html.DisplayFor(_ => item.Others)</td>
+                        <td>@Html.DisplayFor(_ => item.IndirectCosts)</td>
+                        <td>@Html.DisplayFor(_ => item.TotalAmount)</td>
+                        @if (puedeEditarPagina)
+                        {
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-success modify" data-id="@dataId">
+                                        <i class="fa-regular fa-copy fa-2xs" style="color:#fff;"></i>
+                                    </button>
+                                    <button class="btn btn-danger delete" data-id="@dataId"
+                                            data-bs-toggle="modal" data-bs-target="#exampleModal">
+                                        <i class="fa-regular fa-circle-xmark fa-2xs" style="color:#fff;"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <partial name="_Page2Modal" />
+
+        <br />
+
+        <h5 class="mt-3">Totals</h5>
+        <table class="table table-bordered table-sm table-warning">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(m => m.TSalaries)</th>
+                    <th>@Html.DisplayNameFor(m => m.TWages)</th>
+                    <th>@Html.DisplayNameFor(m => m.TBenefits)</th>
+                    <th>@Html.DisplayNameFor(m => m.TAssistant)</th>
+                    <th>@Html.DisplayNameFor(m => m.TMaterials)</th>
+                    <th>@Html.DisplayNameFor(m => m.TEquipment)</th>
+                    <th>@Html.DisplayNameFor(m => m.TTravel)</th>
+                    <th>@Html.DisplayNameFor(m => m.TAbroad)</th>
+                    <th>@Html.DisplayNameFor(m => m.TSubcontracts)</th>
+                    <th>@Html.DisplayNameFor(m => m.TOthers)</th>
+                    <th>@Html.DisplayNameFor(m => m.TIndirectCosts)</th>
+                    <th>@Html.DisplayNameFor(m => m.TTotalAmount)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@Html.DisplayFor(m => m.TSalaries)</td>
+                    <td>@Html.DisplayFor(m => m.TWages)</td>
+                    <td>@Html.DisplayFor(m => m.TBenefits)</td>
+                    <td>@Html.DisplayFor(m => m.TAssistant)</td>
+                    <td>@Html.DisplayFor(m => m.TMaterials)</td>
+                    <td>@Html.DisplayFor(m => m.TEquipment)</td>
+                    <td>@Html.DisplayFor(m => m.TTravel)</td>
+                    <td>@Html.DisplayFor(m => m.TAbroad)</td>
+                    <td>@Html.DisplayFor(m => m.TSubcontracts)</td>
+                    <td>@Html.DisplayFor(m => m.TOthers)</td>
+                    <td>@Html.DisplayFor(m => m.TIndirectCosts)</td>
+                    <td><strong>@Html.DisplayFor(m => m.TTotalAmount)</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+ *@
+
+ <div class="table-responsive">
+    <table class="funds-table">
+        <thead>
+            <tr>
+                <th class="funds-title" colspan="@(funds.Count + 2)">
+                    Funds for Fiscal Year @fiscalYear:
+                </th>
+            </tr>
+            <tr>
+                <th class="funds-label"></th>
+                @foreach (var item in funds)
+                {
+                    <!-- Si también deseas alinear los nombres de las columnas donde van los números, puedes agregarlo aquí -->
+                    <th class="funds-head" style="text-align: right;">@item.Substation.SubStationName</th> 
+                }
+                <!-- Label Total justificado a la derecha -->
+                <th class="funds-total-h" style="text-align: right;">Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var row in fundRows)
+            {
+                <tr>
+                    <td class="funds-label">@row.Label</td>
+                    @foreach (var value in row.Values)
+                    {
+                        <!-- Valores numéricos justificados a la derecha -->
+                        <td class="funds-cell" style="text-align: right;">@fmt(value)</td>
+                    }
+                    <!-- Suma de la fila justificada a la derecha -->
+                    <td class="funds-cell" style="text-align: right;">@fmt(row.Values.Sum())</td>
+                </tr>
+            }
+
+            <tr>
+                <td class="funds-total-l">Total Amount</td>
+                @foreach (var total in totalAmounts)
+                {
+                    <!-- Totales numéricos justificados a la derecha -->
+                    <td class="funds-cell funds-bold" style="text-align: right;">@fmt(total)</td>
+                }
+                <!-- Total general justificado a la derecha -->
+                <td class="funds-cell funds-bold" style="text-align: right;">@fmt(totalAmounts.Sum())</td>
+            </tr>
+
+            @* Fila de acciones: un Modify/Delete por cada location (misma lógica y data-id de antes) *@
+            @if (puedeEditarPagina)
+            {
+                <tr>
+                    <td class="funds-label">Actions</td>
+                    @foreach (var item in funds)
+                    {
+                        var dataId = $"{item.FundId}|{item.Salaries}|{item.Wages}|{item.Benefits}|{item.Assistant}|{item.Materials}|{item.Equipment}|{item.Travel}|{item.Abroad}|{item.Subcontracts}|{item.Others}|{item.IndirectCosts}|{item.SubstationId}|{item.ProjectId}";
+                        <td class="funds-actions">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <button type="button" class="btn btn-success modify" data-id="@dataId">
+                                    <i class="fa-regular fa-copy fa-2xs" style="color:#fff;"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger delete" data-id="@dataId"
+                                        data-bs-toggle="modal" data-bs-target="#exampleModal">
+                                    <i class="fa-regular fa-circle-xmark fa-2xs" style="color:#fff;"></i>
+                                </button>
+                            </div>
+                        </td>
+                    }
+                    <td class="funds-actions"></td>
+                </tr>
+                <partial name="_Page2Modal" />
+            }
+        </tbody>
+    </table>
+</div>
+
+        
+    </div>
+</div>
+
+
+@section scripts{
+    <script type="text/javascript">
+
+
+
+
+
+
+
+
+        $(function () {
+
+            
+
+
+            $(".modify").click(function () {
+
+                $("#btnSubmit").hide();
+                $("#btnSave").show();
+
+
+                // let item = $(this).attr("data-id");
+
+                // let campos = item.split("|", 14);
+                let item = $(this).attr("data-id");
+                let campos = item.split("|").map(s => s.trim());
+
+                console.log("locationId:", campos[12]);
+
+                $('#fundId').val(campos[0]);
+                $('#salaries').val(campos[1]);
+                $('#wages').val(campos[2]);
+                $('#benefit').val(campos[3]);
+                $('#assistant').val(campos[4]);
+                $('#materials').val(campos[5]);
+                $('#equipment').val(campos[6]);
+                $('#travel').val(campos[7]);
+                $('#abroad').val(campos[8]);
+                $('#subcontract').val(campos[9]);
+                $('#others').val(campos[10]);
+                $('#indirectcosts').val(campos[11]);
+                $('#projectId').val(campos[13]);
+                $('#substationId').val(campos[12]);
+
+            });
+
+
+
+            $('#btnSave').click(function () {
+                $("#btnSave").hide();
+                $("#btnSubmit").show();
+
+                const params = {
+
+
+                    fundId: $('#fundId').val(),
+                    salaries:  $('#salaries').val(),
+                    wages:     $('#wages').val(),
+                    benefit:   $('#benefit').val(),
+                    assistant:  $('#assistant').val(),
+                    materials:  $('#materials').val(),
+                    equipment:  $('#equipment').val(),
+                    travel:     $('#travel').val(),
+                    abroad:     $('#abroad').val(),
+                    subcontract: $('#subcontract').val(),
+                    others:        $('#others').val(),
+                    
+                    indirectcosts: $('#indirectcosts').val(),
+                    projectId:     $('#projectId').val(),
+                    SubstationId:    $('#substationId').val(),
+                };
+
+
+                console.log(params);
+
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/PostPage8Data',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+                    },
+                    dataType: 'json'
+                });
+
+                $('#formClr').find('input[type=text], input[type=email], textarea').val('');
+
+            });
+
+
+
+            $('.delete').click(function() {
+                let item = $(this).attr("data-id");
+
+                    let campos = item.split("|").map(s => s.trim());
+
+                       console.log("substationId:", campos[12]);
+
+                       $('#fundId').val(campos[0]);
+                       $('#salaries').val(campos[1]);
+                       $('#wages').val(campos[2]);
+                       $('#benefit').val(campos[3]);
+                       $('#assistant').val(campos[4]);
+                       $('#materials').val(campos[5]);
+                       $('#equipment').val(campos[6]);
+                       $('#travel').val(campos[7]);
+                       $('#abroad').val(campos[8]);
+                       $('#subcontract').val(campos[9]);
+                       $('#others').val(campos[10]);
+                       $('#indirectcosts').val(campos[11]);
+                       $('#projectId').val(campos[13]);
+                       $('#substationId').val(campos[12]);
+
+                const params = {
+
+
+                    fundId: $('#fundId').val(),
+                    salaries:  $('#salaries').val(),
+                    wages:     $('#wages').val(),
+                    benefit:   $('#benefit').val(),
+                    assistant:  $('#assistant').val(),
+                    materials:  $('#materials').val(),
+                    equipment:  $('#equipment').val(),
+                    travel:     $('#travel').val(),
+                    abroad:     $('#abroad').val(),
+                    subcontract: $('#subcontract').val(),
+                    others:        $('#others').val(),
+
+                    indirectcosts: $('#indirectcosts').val(),
+                    projectId:     $('#projectId').val(),
+                    SubstationId:    $('#substationId').val(),
+                };
+
+
+
+            });
+
+            $('#btnConfirmDelete').click(function() {
+
+               
+                const params = {
+
+
+                    fundId: $('#fundId').val(),
+                    salaries:  $('#salaries').val(),
+                    wages:     $('#wages').val(),
+                    benefit:   $('#benefit').val(),
+                    assistant:  $('#assistant').val(),
+                    materials:  $('#materials').val(),
+                    equipment:  $('#equipment').val(),
+                    travel:     $('#travel').val(),
+                    abroad:     $('#abroad').val(),
+                    subcontract: $('#subcontract').val(),
+                    others:        $('#others').val(),
+
+                    indirectcosts: $('#indirectcosts').val(),
+                    projectId:     $('#projectId').val(),
+                    SubstationId:    $('#substationId').val(),
+                };
+
+
+                console.log(params);
+
+                 $.ajax({
+                    type: "POST",
+                    url: '/Projects/DeletePage8',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+                    },
+                    dataType: 'json'
+                });
+
+
+
+
+            });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+             $("#nav-home-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectPL',
+                        data: params,
+                        success: function (response) {
+                            if(response.redirect){
+                            
+                                window.location.href = response.url;
+                            
+                            }else{
+                            
+                            
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+                $("#nav-profile-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP2',
+                        data: params,
+                        success: function (response) {
+                            if(response.redirect){
+                            
+                                window.location.href = response.url;
+                            
+                            }else{
+                            
+                            
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+            $("#nav-laboratory-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP3',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+            $("#nav-analytical-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP4',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+            $("#nav-sciproject-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP5',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+            $("#nav-otherpersonel-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP6',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+
+            $("#nav-gradass-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP7',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+
+
+            $("#nav-fund-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP8',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+            $("#nav-budget-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP9',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+
+            $("#nav-notes-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP10',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+
+
+
+            $("#nav-adminnotes-tab").click(function () {
+
+                const params = {
+                    ProjectId: $("#projectId").val()
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/RedirectP11',
+                    data: params,
+                    success: function (response) {
+                        if (response.redirect) {
+
+                            window.location.href = response.url;
+
+                        } else {
+
+
+                            alert('No funciona..');
+                        }
+
+                    },
+                    dataType: 'json'
+
+
+
+                });
+
+            });
+
+
+                 $("#nav-projectreview-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP12',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+        });
+
+
+
+    </script>
+
+
+}

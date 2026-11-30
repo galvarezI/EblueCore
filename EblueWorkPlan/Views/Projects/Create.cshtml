@@ -1,0 +1,302 @@
+﻿@using EblueWorkPlan.Models.ViewModels
+@model ProjectViewModel
+
+@{
+    ViewData["Title"] = "Create";
+    
+}
+<partial name="_Sidebar2" />
+
+
+<h1>Create</h1>
+<br />
+<h4>Project</h4>
+<div class="row g-3">
+
+
+    <form asp-action="Create" onsubmit="">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+     
+        <div class="card">
+
+            <div class="card-header">Create Project</div>
+
+
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-12">
+                        <label asp-for="ProjectTitle" class="control-label"></label>
+                        <input asp-for="ProjectTitle" class="form-control" />
+                        <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                    </div>
+                </div>
+
+
+
+                <div class="row">
+                    <div class="col-6">
+                        
+                        <label asp-for="ProjectNumber" class="control-label" ></label>
+                        <div class="badge bg-danger text-wrap text-white">
+                            Required
+                        </div>
+
+                        <input asp-for="ProjectNumber" class="form-control " placeholder="Select a Project Number here..." />
+                       
+                        <span asp-validation-for="ProjectNumber" class="text-danger"></span>
+
+
+
+                    </div>
+
+
+
+                    <div class="col-6">
+                        <label asp-for="RosterId" class="control-label"></label>
+                       
+                        <select asp-for="RosterId" class="form-control" asp-items="ViewBag.rosterItems" placeholder="Select a investigator here...">
+                            <option selected>Select Investigator here...</option>
+
+                        </select>
+                       
+                    </div>
+                </div>
+
+
+
+                <div class="form-group">
+                    <label asp-for="DepartmentId" class="control-label"></label>
+                    <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.departmentItems" placeholder="Select a Department here...">
+                                <option selected>Select Department here...</option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CommId" class="control-label"></label>
+                    <select asp-for="CommId" class="form-control" asp-items="ViewBag.commodityItems">
+                                <option selected>Select Commodity here...</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ProgramAreaId" class="control-label"></label>
+                    <select asp-for="ProgramAreaId" class="form-control" asp-items="ViewBag.programAreaItems" data-placeholder="Select a program area..">
+                                <option selected>Select a Program Area  here...</option>
+
+                    </select>
+                        
+
+                    
+
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SubStationId" class="control-label"></label>
+                    <div class="badge bg-danger text-wrap text-white">
+                        Required
+                    </div>
+                    <select  id="subStation" asp-for="SubStationSelectedArray" multiple class="chosen-select form-control"  asp-items="ViewBag.substationItems" data-placeholder="Select multiple options..."></select>
+                    <span asp-validation-for="SubStationSelectedArray" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FiscalYearId" class="control-label"></label>
+                    <select asp-for="FiscalYearId" class="form-control" asp-items="ViewBag.fiscalyearItems">
+                        <option selected>Select a  Fiscal Year here...</option>
+
+                    </select>
+                    
+
+
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ContractNumber" class="control-label"></label>
+                    <input asp-for="ContractNumber" class="form-control" />
+                    <span asp-validation-for="ContractNumber" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Orcid" class="control-label"></label>
+                    <input asp-for="Orcid" class="form-control" />
+                    <span asp-validation-for="Orcid" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FundTypeId" class="control-label"></label>
+                    <select asp-for="FundTypeId" class="form-control" id="selectfund" asp-items="ViewBag.fundtypeItems">
+                                <option selected>Select a  Fund Type here...</option>
+
+                    </select>
+
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input asp-for="IsFederal" class="form-check-input" type="checkbox"
+                                   id="isFederalCheck" onchange="toggleCapacityFunds(this)" />
+                            <label asp-for="IsFederal" class="form-check-label fw-semibold">
+                                If Federal
+                            </label>
+
+                            
+
+                        </div>
+
+                        <div class="form-check">
+                            <input asp-for="IsOtherFund" class="form-check-input" type="checkbox"
+                                   id="isOtherCheck" onchange="toggleOtherFunds(this)" />
+                            <label asp-for="IsOtherFund" class="form-check-label fw-semibold">
+                                If Other
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Capacity Funds  -->
+                   <div class="form-group mb-3" id="capacityFundsGroup" style="display: @(Model?.IsFederal == true ? "block" : "none");">
+                    <label asp-for="capacityFunds" class="control-label fw-bold">Capacity Funds</label>
+                    <select asp-for="capacityFunds" class="form-select"
+                      asp-items="@ViewBag.capacityFundsItems">
+                        <option value="">-- Select a Capacity Fund --</option>
+                    </select>
+                    <span asp-validation-for="capacityFunds" class="text-danger"></span>
+
+                </div>
+
+                    <div class="form-group mb-3" id="otherFundGroup"
+                         style="display: @(Model?.IsOtherFund == true ? "block" : "none");">
+                        <label asp-for="OtherFundtype" class="control-label fw-bold">Other Fund Type</label>
+                        <input asp-for="OtherFundtype" class="form-control" placeholder="Enter other Fund Type name..." />
+                        <span asp-validation-for="OtherFundtype" class="text-danger"></span>
+                    </div>
+                   
+                </div>
+              
+
+                <div class="form-group">
+                    <label asp-for="PorganizationsId" class="control-label"></label>
+  
+                    <select asp-for="PorganizationsId" class="form-control" asp-items="ViewBag.porganizationItem">
+                        <option selected>Select a  Performing Organization here...</option>
+
+                    </select>
+
+                </div>
+
+
+            </div>
+
+            
+
+                <div class="form-group">
+                    <input type="submit" value="Save" class="btn btn-primary" onclick="alerftForm" />
+                </div>
+           
+
+        </div>
+    </form>
+</div>
+
+
+
+
+
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+
+   <script>
+
+
+           function toggleCapacityFunds(checkbox) {
+            const group = document.getElementById('capacityFundsGroup');
+            group.style.display = checkbox.checked ? 'block' : 'none';
+            if (!checkbox.checked) {
+                const ta = document.querySelector('#capacityFundsGroup textarea');
+                if (ta) ta.value = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const cb = document.getElementById('isFederalCheck');
+            if (cb && cb.checked) {
+                document.getElementById('capacityFundsGroup').style.display = 'block';
+            }
+        });
+
+                function toggleOtherFunds(checkbox) {
+            const group = document.getElementById('otherFundGroup');
+            group.style.display = checkbox.checked ? 'block' : 'none';
+            if (!checkbox.checked) {
+                const input = group.querySelector('input');
+                if (input) input.value = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const cbOther = document.getElementById('isOtherCheck');
+            if (cbOther && cbOther.checked) {
+                document.getElementById('otherFundGroup').style.display = 'block';
+            }
+        });
+
+
+
+
+       $(document).ready(function (){
+        
+            $("#subStation").chosen();
+       
+       });
+
+
+        document.getElementById("selectfund").addEventListener("change", function(){
+            const selectedId = this.value;
+
+            if(selectedId === 2 || selectedId === 9 ){
+                var labelElement = document.createElement("label")
+                var inputElement = document.createElement("input")
+
+                labelElement.className = "control-label";
+                inputElement.className = "form-control";
+
+
+            }
+        
+        
+        })
+                document.querySelector('form').addEventListener('submit', function (e) {
+            var subStation = document.getElementById('subStation');
+            var selected = Array.from(subStation.options).filter(o => o.selected);
+
+            if (selected.length === 0) {
+                e.preventDefault();
+
+                // Muestra mensaje de error debajo del select
+                var existing = document.getElementById('subStationError');
+                if (!existing) {
+                    var span = document.createElement('span');
+                    span.id = 'subStationError';
+                    span.className = 'text-danger';
+                    span.innerText = 'Please select at least one Substation.';
+                    subStation.parentNode.appendChild(span);
+                }
+
+                // Scroll al campo
+                subStation.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                // Limpia el error si ya seleccionó
+                var existing = document.getElementById('subStationError');
+                if (existing) existing.remove();
+            }
+        });
+
+
+   </script>
+        
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

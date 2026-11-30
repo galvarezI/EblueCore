@@ -1,0 +1,685 @@
+﻿@model EblueWorkPlan.Models.ViewModels.ProjectFormView
+
+@{
+    ViewData["Title"] = "Page2";
+}
+
+@{
+    /* Content...
+    <nav>
+    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+        <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-1" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-2" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-laboratory-tab" data-bs-toggle="tab" data-bs-target="#nav-laboratory" type="button" role="tab" aria-controls="nav-laboratory" aria-selected="false"><i class="fa-solid fa-3" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-analytical-tab" data-bs-toggle="tab" data-bs-target="#nav-analytical" type="button" role="tab" aria-controls="nav-analytical" aria-selected="false"><i class="fa-solid fa-4" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-sciproject-tab" data-bs-toggle="tab" data-bs-target="#nav-sciproject" type="button" role="tab" aria-controls="nav-sciproject" aria-selected="false"><i class="fa-solid fa-5" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-otherpersonel-tab" data-bs-toggle="tab" data-bs-target="#nav-otherpersonel" type="button" role="tab" aria-controls="nav-otherpersonel" aria-selected="false"><i class="fa-solid fa-6" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-gradass-tab" data-bs-toggle="tab" data-bs-target="#nav-gradass" type="button" role="tab" aria-controls="nav-gradass" aria-selected="false"><i class="fa-solid fa-7" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-fund-tab" data-bs-toggle="tab" data-bs-target="#nav-fund" type="button" role="tab" aria-controls="nav-fund" aria-selected="false"><i class="fa-solid fa-8" style="color: #2267dd;"></i></button>
+        <button class="nav-link" id="nav-budget-tab" data-bs-toggle="tab" data-bs-target="#nav-budget" type="button" role="tab" aria-controls="nav-budget" aria-selected="false"><i class="fa-solid fa-9" style="color: #2267dd;"></i></button>
+
+
+
+        </div>
+        </nav>
+
+        <div class="tab-content" id="nav-tabContent">
+
+
+
+
+                        </div>
+    */
+
+    <partial name="_Sidebar2" />
+
+}
+
+
+@{
+    // ✅ Lógica de edición centralizada - respeta PuedeEditar y estados válidos
+    bool puedeEditarPagina = ViewBag.Permissions.PuedeEditar == true
+                             && (Model.ProjectstatusId == 1
+                                 || Model.ProjectstatusId == 2
+                                 || Model.ProjectstatusId == 6
+                                 || Model.ProjectstatusId == 10);
+}
+
+<h1>Research Project for: @Model.ProjectNumber</h1>
+<h3>Objective Page</h3>
+<br />
+
+<nav>
+    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+        <button class="nav-link" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home"
+                type="button" role="tab" aria-controls="nav-home" aria-selected="false">
+            <i class="fa-solid fa-1" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link active" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile"
+                type="button" role="tab" aria-controls="nav-profile" aria-selected="true">
+            <i class="fa-solid fa-2" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-laboratory-tab" data-bs-toggle="tab" data-bs-target="#nav-laboratory"
+                type="button" role="tab" aria-controls="nav-laboratory" aria-selected="false">
+            <i class="fa-solid fa-3" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-analytical-tab" data-bs-toggle="tab" data-bs-target="#nav-analytical"
+                type="button" role="tab" aria-controls="nav-analytical" aria-selected="false">
+            <i class="fa-solid fa-4" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-sciproject-tab" data-bs-toggle="tab" data-bs-target="#nav-sciproject"
+                type="button" role="tab" aria-controls="nav-sciproject" aria-selected="false">
+            <i class="fa-solid fa-5" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-otherpersonel-tab" data-bs-toggle="tab" data-bs-target="#nav-otherpersonel"
+                type="button" role="tab" aria-controls="nav-otherpersonel" aria-selected="false">
+            <i class="fa-solid fa-6" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-gradass-tab" data-bs-toggle="tab" data-bs-target="#nav-gradass"
+                type="button" role="tab" aria-controls="nav-gradass" aria-selected="false">
+            <i class="fa-solid fa-7" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-fund-tab" data-bs-toggle="tab" data-bs-target="#nav-fund"
+                type="button" role="tab" aria-controls="nav-fund" aria-selected="false">
+            <i class="fa-solid fa-8" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-budget-tab" data-bs-toggle="tab" data-bs-target="#nav-budget"
+                type="button" role="tab" aria-controls="nav-budget" aria-selected="false">
+            <i class="fa-solid fa-9" style="color: #2267dd;"></i>
+        </button>
+        <button class="nav-link" id="nav-notes-tab" data-bs-toggle="tab" data-bs-target="#nav-notes"
+                type="button" role="tab" aria-controls="nav-notes" aria-selected="false">
+            <i class="fa-solid fa-1" style="color: #2267dd;"></i><i class="fa-solid fa-0" style="color: #2267dd;"></i>
+        </button>
+        @if (User.IsInRole("Research Program Officer") || User.IsInRole("Department Director"))
+        {
+            <button class="nav-link" id="nav-adminnotes-tab" data-bs-toggle="tab" data-bs-target="#nav-adminnotes"
+                    type="button" role="tab" aria-controls="nav-adminnotes" aria-selected="false">
+                <i class="fa-solid fa-1" style="color: #2267dd;"></i><i class="fa-solid fa-1" style="color: #2267dd;"></i>
+            </button>
+        }
+        <button class="nav-link " id="nav-projectreview-tab" data-bs-toggle="tab" data-bs-target="#nav-projectreview" type="button" role="tab" aria-controls="nav-projectreview" aria-selected="false"><i class="fa fa-file-pdf-o" style="color: #2267dd;"></i> <a asp-action="ProjectReview" asp-controller="Projects"></a> </button>
+    </div>
+</nav>
+
+<div class="tab-content" id="nav-tabContent">
+
+    <div class="tab-pane fade show active" id="nav-profile" role="tabpanel"
+         aria-labelledby="nav-profile-tab" tabindex="0">
+        <div class="row g-3">
+            <form asp-action="Page2">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input id="projectId" type="hidden" asp-for="ProjectId" />
+
+                <div class="card">
+                    <div class="card-header">
+                        Project Number: @Html.DisplayFor(m => m.ProjectNumber)
+                    </div>
+
+                    <div class="card-body">
+
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <label asp-for="Objectives" class="control-label"></label>
+                                <textarea asp-for="Objectives" rows="3" class="form-control"
+                                          disabled="@(puedeEditarPagina ? null : "disabled")"></textarea>
+                            </div>
+                        </div>
+
+                        <br />
+
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <label asp-for="ObjWorkPlan" class="control-label"></label>
+                                <textarea asp-for="ObjWorkPlan" rows="3" class="form-control"
+                                          disabled="@(puedeEditarPagina ? null : "disabled")"></textarea>
+                                <span asp-validation-for="ObjWorkPlan" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <br />
+
+                       
+                        <div class="row">
+                            <div class="col-12">
+                                <label asp-for="PresentOutlook" class="control-label"></label>
+                                <textarea asp-for="PresentOutlook" rows="3" class="form-control"
+                                          disabled="@(puedeEditarPagina ? null : "disabled")"></textarea>
+                                <span asp-validation-for="PresentOutlook" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <br />
+
+                        
+                        @if (puedeEditarPagina)
+                        {
+                            <div class="form-group">
+                                <input type="submit" value="Save" class="btn btn-primary" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning mt-2">
+                                <i class="fa-solid fa-lock"></i>
+                                This project is currently <strong>locked for editing</strong> because it has been submitted or approved.
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="card-footer d-flex justify-content-between">
+                        <div class="btn btn-primary">
+                            <a asp-action="ProjectList" asp-controller="Projects"
+                               asp-route-id="@Model.ProjectId"
+                               style="text-decoration:none; color:white;">Back</a>
+                        </div>
+                        <div class="btn btn-primary">
+                            <a asp-action="Page3" asp-controller="Projects"
+                               asp-route-id="@Model.ProjectId"
+                               style="text-decoration:none; color:white;">Next</a>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+
+
+    <br />
+
+
+
+@*
+    depreciated
+
+<div class="form-group form-check">
+                                <label class="form-check-label">
+                                    <input id="inProgress" class="form-check-input checkIn" asp-for="InProgress" /> @Html.DisplayNameFor(model => model.InProgress)
+                                </label>
+                            </div>
+
+                            <div class="form-group form-check">
+                                <label class="form-check-label">
+                                    <input id="toBeInitiated" class="form-check-input checkToBe" asp-for="ToBeInitiated" /> @Html.DisplayNameFor(model => model.ToBeInitiated)
+                                </label>
+                            </div>*@
+
+
+@section scripts{
+    <script type="text/javascript">
+
+
+
+
+        
+
+
+
+        $(function () {
+
+            $("#dateEnded").datepicker();
+            $("#dateStarted").datepicker();
+
+
+
+            $(".modify").click(function () {
+                $("#btnSubmit").hide();
+                $("#btnSave").show();
+                let item = $(this).attr("data-id");
+
+                let campos = item.split("|", 8);
+
+                const dateStarted = new Date(campos[3]).toLocaleDateString('en-US');
+                const dateEnded = new Date(campos[4]).toLocaleDateString('en-US');
+
+             
+                //let isProgress = campos[6] === 'True' ? true : false;
+                //let toBeInitiated = campos[5] === 'True' ? true : false;
+
+                $('#fieldWorkId').val(campos[0]);
+                $('#wfieldwork').val(campos[1]);
+                $('#area').val(campos[2]);
+                $('#dateStarted').val(dateStarted);
+                $('#dateEnded').val(dateEnded);
+                $('#fieldoption').val(campos[5]);
+                $('#toBeInitiated').prop('checked', toBeInitiated)
+                $('#locaionId').val(campos[7]);
+
+            });
+
+
+            $('#btnSave').click(function() {
+                $("#btnSave").hide();
+                $("#btnSubmit").show(); 
+                const params = {
+                    fieldWorkId: $('#fieldWorkId').val(),
+                    projectId: $('#projectId').val(),
+                    wfieldwork: $('#wfieldwork').val(),
+                    area: $('#area').val(),
+                    dateStarted: $('#dateStarted').val(),
+                    dateEnded: $('#dateEnded').val(),
+                    //inProgress: $('#inProgress').is(":checked"),
+                    fieldoption: $('#fieldoption').val(),
+                    locaionId: $('#locaionId').val()
+                };
+
+
+                console.log(params);
+                $('#myToast').show();
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Projects/PostFieldWorkData',
+                    data: params,
+                    success: function(){
+                        alert('Entre');
+                        
+                    },
+                    dataType: 'json'
+                });
+                
+
+
+            });
+
+
+                $("#nav-home-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectPL',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+                $("#nav-profile-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP2',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+                $("#nav-laboratory-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP3',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+                $("#nav-analytical-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP4',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+                $("#nav-sciproject-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP5',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+                $("#nav-otherpersonel-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP6',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+
+                $("#nav-gradass-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP7',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+
+
+                $("#nav-fund-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP8',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+                $("#nav-budget-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP9',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+
+                $("#nav-notes-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP10',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+
+
+                $("#nav-adminnotes-tab").click(function () {
+
+                    const params = {
+                        ProjectId: $("#projectId").val()
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Projects/RedirectP11',
+                        data: params,
+                        success: function (response) {
+                            if (response.redirect) {
+
+                                window.location.href = response.url;
+
+                            } else {
+
+
+                                alert('No funciona..');
+                            }
+
+                        },
+                        dataType: 'json'
+
+
+
+                    });
+
+                });
+
+
+
+                         $("#nav-projectreview-tab").click(function () {
+
+                        const params = {
+                            ProjectId: $("#projectId").val()
+                        }
+
+                        $.ajax({
+                            type: "POST",
+                            url: '/Projects/RedirectP12',
+                            data: params,
+                            success: function (response) {
+                                if (response.redirect) {
+
+                                    window.location.href = response.url;
+
+                                } else {
+
+
+                                    alert('No funciona..');
+                                }
+
+                            },
+                            dataType: 'json'
+
+
+
+                        });
+
+                    });
+
+
+
+        });
+
+
+
+    </script>
+
+
+}

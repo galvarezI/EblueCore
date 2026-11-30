@@ -1,0 +1,176 @@
+﻿@model IEnumerable<EblueWorkPlan.Models.Project>
+
+@{
+    ViewData["Title"] = "Index";
+}
+<partial name="_Sidebar2" />
+
+<h1> My Project Area </h1>
+
+@if (TempData["AlertSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["AlertSuccess"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["AlertDanger"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-x-circle-fill me-2"></i>
+        @TempData["AlertDanger"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["AlertCreate"]!= null)
+{
+    <div class="alert alert-success">
+        @TempData["AlertCreate"]
+       
+    </div>
+
+}
+
+
+@*  *@
+
+@if (ViewBag.Permissions.PuedeEditar || ViewBag.Permissions.PuedeCrear)
+{
+    <a class="btn btn-success" asp-action="Create" style="text-decoration:none;">Create New</a>
+}
+
+
+<form asp-action="Index" method="get">
+    <input type="text" name="SearchTerm" value="@ViewBag.CurrentFilter?.SearchTerm" placeholder="Search project..." />
+    <select name="StatusId" asp-items="ViewBag.StatusList">
+        <option value="">-- All Status --</option>
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+
+
+<table id="projectTable" class="table table-bordered">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ProjectNumber)
+            </th>
+
+
+            <th>
+                @Html.DisplayNameFor(model => model.ProjectTitle)
+            </th>
+          
+            <th>
+                @Html.DisplayNameFor(model => model.ContractNumber)
+            </th>
+
+            <th>
+                Account Number
+            </th>
+
+            <th>
+                Principal Investigator
+            </th>
+
+            <th>
+                Status
+            </th>
+
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        
+        @foreach (var item in Model)
+        {
+            
+
+            <tr>
+                <td>
+                    <a asp-action="ProjectList" asp-route-id="@item.ProjectId">
+                        @Html.DisplayFor(modelItem => item.ProjectNumber)
+                    </a>
+
+                </td>
+
+
+                <td>
+                    @item.ProjectTitle
+                </td>
+
+                <td>
+                    @item.ContractNumber
+                </td>
+
+                <td>
+                    @item.Orcid
+                </td>
+
+                <td>
+                   @Html.DisplayFor(modelItem => item.Roster.RosterName)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProjectStatus.StatusName)
+                </td>
+                <td>
+                    <a class="btn btn-primary" asp-action="ProjectList" asp-route-id="@item.ProjectId">Review</a> 
+
+
+                   @*  @if (User.IsInRole("Research Director or Representative") || User.IsInRole("Administrator") || User.IsInRole("Department Director") && item.ProjectStatusId >= 4)
+                    {
+                        <a class="btn btn-success" asp-action="ProjectDetails" asp-route-id="@item.ProjectId">Review</a> 
+                    } *@
+
+                </td>
+            </tr>
+            
+        }
+    </tbody>
+</table>
+
+
+ @section scripts{
+ 
+    <script>
+        window.setTimeout(function(){
+            $(".alert").fadeTo(500,0).slideUp(500,function(){
+                $(this).remove();
+            });
+        
+        
+        },3000);
+
+        $(document).ready(function (){
+            $('#projectTable').DataTable();
+
+
+        })
+
+       document.addEventListener("DOMContentLoaded", function () {
+            const msg = sessionStorage.getItem("alertMsg");
+            if (msg) {
+                const div = document.createElement("div");
+                div.className = "alert alert-success alert-dismissible fade show";
+                div.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i>${msg}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+                document.querySelector(".container, main, #content").prepend(div);
+                sessionStorage.removeItem("alertMsg");
+            }
+        });
+
+
+
+    </script>
+   
+ 
+ 
+ 
+ 
+ } 
